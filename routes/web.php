@@ -2,17 +2,21 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ExperienceController;
+use App\Http\Controllers\Admin\ExperienceController as AdminExperienceController;
 
-// HOME
+// Routes Public
 Route::get('/', function () {
     return view('pages.home');
 });
 
-// EXPERIENCES (DINAMIS DARI DATABASE)
 Route::get('/experiences', [ExperienceController::class, 'index']);
 Route::get('/experiences/{id}', [ExperienceController::class, 'show']);
 
-// ABOUT
 Route::get('/about', function () {
     return view('pages.about');
+});
+
+// Routes Admin
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('experiences', AdminExperienceController::class);
 });
