@@ -7,25 +7,26 @@ use Illuminate\Http\Request;
 
 class ExperienceController extends Controller
 {
-    public function index(Request $request)
-    {
-        $search = $request->input('search');
-        
-        if ($search) {
-            $experiences = Experience::where('title', 'LIKE', "%{$search}%")
-                ->orWhere('location', 'LIKE', "%{$search}%")
-                ->orWhere('description', 'LIKE', "%{$search}%")
-                ->get();
-        } else {
-            $experiences = Experience::all();
-        }
-        
-        return view('pages.experiences', compact('experiences', 'search'));
+   public function index(Request $request)
+   {
+    $search = $request->input('search');
+    
+    // Kita buat query dasar terlebih dahulu
+    $query = Experience::query();
+
+    // Jika ada pencarian, tambahkan filter
+    if ($search) {
+        $query->where(function($q) use ($search) {
+            $q->where('title', 'LIKE', "%{$search}%")
+              ->orWhere('location', 'LIKE', "%{$search}%")
+              ->orWhere('description', 'LIKE', "%{$search}%");
+        });
     }
 
-    public function show($id)
-    {
-        $experience = Experience::findOrFail($id);
-        return view('pages.experience-detail', compact('experience'));
+    // Gunakan paginate() alih-alih get() atau all()
+    // Angka 9 artinya menampilkan 9 data per halaman (3 baris x 3 kolom)
+    $experiences = $query->latest()->paginate(9)->withQueryString();
+    
+    return view('pages.experiences', compact('experiences', 'search'));
     }
 }
